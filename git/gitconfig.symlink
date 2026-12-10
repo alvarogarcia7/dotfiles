@@ -108,3 +108,5 @@
   conflictStyle = zdiff3
   autoStash = true
 
+[credential]
+	helper = store
