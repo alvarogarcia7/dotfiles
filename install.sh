@@ -1,6 +1,6 @@
+#!/usr/bin/env bash
 # Source: https://github.com/holman/dotfiles/blob/bca0de21ee89eb634526774cfd157e72e1422231/script/bootstrap
 # Attribution: Zach Holman (@holman) and contributors
-#!/usr/bin/env bash
 #
 # bootstrap installs things.
 
@@ -117,7 +117,12 @@ install_doom_emacs (){
 
   info 'installing doom emacs configuration (As of 2023-09, not tested)'
   mkdir -p ~/.config/
-  ln -s ~/dotfiles/.config/doom ~/.config/doom
+  if [ -L ~/.config/doom ]
+  then
+    success "skipped ~/.config/doom (already linked)"
+  else
+    ln -s ~/dotfiles/.config/doom ~/.config/doom
+  fi
 }
 
 
