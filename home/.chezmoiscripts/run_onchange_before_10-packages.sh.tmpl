@@ -1,0 +1,44 @@
+{{- /* Runs again only when the package list or the pinned versions change (the hash line below). */ -}}
+{{- if eq .chezmoi.os "darwin" -}}
+#!/bin/sh
+# packages hash: {{ .packages | toJson | sha256sum }}
+set -eu
+if ! command -v brew >/dev/null 2>&1; then
+  echo "Homebrew is required: install it from https://brew.sh and run chezmoi again" >&2
+  exit 1
+fi
+brew install {{ join " " .packages.brew }}
+{{- else if eq .chezmoi.os "linux" -}}
+#!/bin/sh
+# packages hash: {{ .packages | toJson | sha256sum }}
+set -eu
+if command -v apt-get >/dev/null 2>&1; then
+  sudo apt-get update
+  sudo apt-get install -y {{ join " " .packages.apt }}
+fi
+
+# Ubuntu/Debian package the binary as fdfind; the zsh helpers call fd.
+if command -v fdfind >/dev/null 2>&1 && ! command -v fd >/dev/null 2>&1; then
+  mkdir -p "$HOME/.local/bin"
+  ln -sf "$(command -v fdfind)" "$HOME/.local/bin/fd"
+fi
+
+# mise: not in the default apt repositories; installs to ~/.local/bin
+if ! command -v mise >/dev/null 2>&1; then
+  curl -fsSL https://mise.run | sh
+fi
+
+# neovim: upstream release tarball, pinned in .chezmoidata/packages.yaml
+NVIM_VERSION="{{ .neovim_version }}"
+NVIM_DIR="$HOME/.local/share/nvim-$NVIM_VERSION"
+if [ ! -x "$NVIM_DIR/bin/nvim" ]; then
+  arch="{{ if eq .chezmoi.arch "amd64" }}x86_64{{ else }}arm64{{ end }}"
+  tmp="$(mktemp -d)"
+  curl -fsSL -o "$tmp/nvim.tar.gz" "https://github.com/neovim/neovim/releases/download/$NVIM_VERSION/nvim-linux-$arch.tar.gz"
+  mkdir -p "$NVIM_DIR"
+  tar -xzf "$tmp/nvim.tar.gz" -C "$NVIM_DIR" --strip-components=1
+  rm -rf "$tmp"
+fi
+mkdir -p "$HOME/.local/bin"
+ln -sfn "$NVIM_DIR/bin/nvim" "$HOME/.local/bin/nvim"
+{{- end -}}

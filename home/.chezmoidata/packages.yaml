@@ -1,0 +1,30 @@
+# Packages installed by .chezmoiscripts/run_onchange_before_10-packages.sh.tmpl.
+# Starter lists: curate on each machine (brew leaves / apt-mark showmanual).
+packages:
+  brew:
+    - coreutils
+    - git
+    - git-lfs
+    - git-crypt
+    - fzf
+    - fd
+    - neovim
+    - mise
+    - keepassxc
+    - lsof
+  apt:
+    - git
+    - git-lfs
+    - zsh
+    - curl
+    - ca-certificates
+    - unzip
+    - sudo
+    - python3
+    - fzf
+    - fd-find
+    - keepassxc
+    - lsof
+
+# Ubuntu/Debian ship an old neovim; NvChad needs 0.11+, so Linux installs this upstream release.
+neovim_version: "v0.13.0"
