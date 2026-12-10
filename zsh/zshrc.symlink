@@ -1,0 +1,446 @@
+# If you come from bash you might have to change your $PATH.
+# export PATH=$HOME/bin:/usr/local/bin:$PATH
+
+# Path to your oh-my-zsh installation.
+export ZSH="$HOME/.oh-my-zsh"
+
+# Set name of the theme to load --- if set to "random", it will
+# load a random theme each time oh-my-zsh is loaded, in which case,
+# to know which specific one was loaded, run: echo $RANDOM_THEME
+# See https://github.com/ohmyzsh/ohmyzsh/wiki/Themes
+ZSH_THEME="robbyrussell"
+
+# Set list of themes to pick from when loading at random
+# Setting this variable when ZSH_THEME=random will cause zsh to load
+# a theme from this variable instead of looking in $ZSH/themes/
+# If set to an empty array, this variable will have no effect.
+# ZSH_THEME_RANDOM_CANDIDATES=( "robbyrussell" "agnoster" )
+
+# Uncomment the following line to use case-sensitive completion.
+# CASE_SENSITIVE="true"
+
+# Uncomment the following line to use hyphen-insensitive completion.
+# Case-sensitive completion must be off. _ and - will be interchangeable.
+# HYPHEN_INSENSITIVE="true"
+
+# Uncomment the following line to disable bi-weekly auto-update checks.
+# DISABLE_AUTO_UPDATE="true"
+
+# Uncomment the following line to automatically update without prompting.
+# DISABLE_UPDATE_PROMPT="true"
+
+# Uncomment the following line to change how often to auto-update (in days).
+export UPDATE_ZSH_DAYS=13
+
+# Uncomment the following line if pasting URLs and other text is messed up.
+# DISABLE_MAGIC_FUNCTIONS="true"
+
+# Uncomment the following line to disable colors in ls.
+# DISABLE_LS_COLORS="true"
+
+# Uncomment the following line to disable auto-setting terminal title.
+# DISABLE_AUTO_TITLE="true"
+
+# Uncomment the following line to enable command auto-correction.
+# ENABLE_CORRECTION="true"
+
+# Uncomment the following line to display red dots whilst waiting for completion.
+# Caution: this setting can cause issues with multiline prompts (zsh 5.7.1 and newer seem to work)
+# See https://github.com/ohmyzsh/ohmyzsh/issues/5765
+# COMPLETION_WAITING_DOTS="true"
+
+# Uncomment the following line if you want to disable marking untracked files
+# under VCS as dirty. This makes repository status check for large repositories
+# much, much faster.
+# DISABLE_UNTRACKED_FILES_DIRTY="true"
+
+# Uncomment the following line if you want to change the command execution time
+# stamp shown in the history command output.
+# You can set one of the optional three formats:
+# "mm/dd/yyyy"|"dd.mm.yyyy"|"yyyy-mm-dd"
+# or set a custom format using the strftime function format specifications,
+# see 'man strftime' for details.
+HIST_STAMPS="dd.mm.yyyy"
+
+# Would you like to use another custom folder than $ZSH/custom?
+# ZSH_CUSTOM=/path/to/new-custom-folder
+
+# Which plugins would you like to load?
+# Standard plugins can be found in $ZSH/plugins/
+# Custom plugins may be added to $ZSH_CUSTOM/plugins/
+# Example format: plugins=(rails git textmate ruby lighthouse)
+# Add wisely, as too many plugins slow down shell startup.
+plugins=(git)
+
+[[ -f $ZSH/oh-my-zsh.sh ]] && source $ZSH/oh-my-zsh.sh
+
+# User configuration
+
+# export MANPATH="/usr/local/man:$MANPATH"
+
+# You may need to manually set your language environment
+export LANG=en_US.UTF-8
+
+# Preferred editor for local and remote sessions
+# if [[ -n $SSH_CONNECTION ]]; then
+#   export EDITOR='vim'
+# else
+#   export EDITOR='mvim'
+# fi
+
+# Compilation flags
+# export ARCHFLAGS="-arch x86_64"
+
+# Set personal aliases, overriding those provided by oh-my-zsh libs,
+# plugins, and themes. Aliases can be placed here, though oh-my-zsh
+# users are encouraged to define aliases within the ZSH_CUSTOM folder.
+# For a full list of active aliases, run `alias`.
+#
+# Example aliases
+# alias zshconfig="mate ~/.zshrc"
+# alias ohmyzsh="mate ~/.oh-my-zsh"
+
+
+
+alias m=make
+alias c=clear
+alias f="git"
+alias ls="ls -G"
+alias keepassx="keeweb"
+export PATH=$PATH:~/bin
+export EDITOR=vim
+
+if [[ -f ~/.extra ]]; then
+  source ~/.extra
+fi
+
+## docker
+
+function docker_rm_all () {
+  docker ps -a | awk '{print $1}' | grep -v CONTAINER|xargs docker stop
+  docker ps -a | awk '{print $1}' | grep -v CONTAINER|xargs docker rm
+}
+
+function docker_cleanup () {
+  docker rmi $(docker images -q -f dangling=true)
+  docker volume rm $(docker volume ls -qf dangling=true)
+}
+
+## alias mm
+alias de="source default-env.sh"
+alias nrd="npm run dev"
+#alias standard="$(npm prefix)/node_modules/standard/bin/cmd.js --fix"
+
+## Node specifics
+export NVM_DIR="$HOME/.nvm"
+[ -s "$NVM_DIR/nvm.sh" ] && . "$NVM_DIR/nvm.sh"  # This loads nvm
+
+alias npm_i="npm install --loglevel warn"
+
+function title() {
+  window_title="\e]0;$1\a"
+  echo -ne "$window_title"
+}
+
+## commit using another date
+## alter the `date` command
+alias fcc="git commit --date=\"\$(date -v-12H)\" -am"
+
+# Add RVM to PATH for scripting. Make sure this is the last PATH variable change.
+export PATH="$PATH:$HOME/.rvm/bin"
+
+## For documentation on how to use this, see ../bin/_env.sh
+source_env() {
+    1=$(realpath $1)
+    #echo "at $1"
+    if [[ "$1" != "/" ]]; then
+        source_env "$1/.."
+        env_file="$1/.env.sh"
+        if [[ -e $env_file ]]; then
+            #echo "found env at: $env_file"
+            source $env_file 
+        fi
+    fi
+}
+
+function chpwd() {
+    emulate -L zsh
+    source_env "."
+}
+
+cd_to_dir() {
+    local _PWD="$1"
+    local max_depth="${2:-1}" # project/YYY and project/XXX/YYY
+    cd "$(realpath $_PWD)"
+    #echo "Currently at: $(pwd)"
+    dirs=""
+    dirs+=$(fd -t d -d "${max_depth}" . )
+    dirs+=$(fd -t d -d "${max_depth}" . tii/)
+    selected_dir=$(echo "$dirs" | fzf +m --height 50% --preview 'ls -lah {}')
+    #echo $selected_dir
+    if [[ -n "$selected_dir" ]]; then
+        # Change to the selected directory
+        # echo "changing to $selected_dir"
+        if [[ ! -d "$selected_dir" ]]; then
+          echo "folder $selected_dir doesnt exist"
+          exit 1
+        fi
+        cd "$selected_dir" 
+    fi
+}
+alias p="cd_to_dir \"$HOME/Documents/project/\""
+
+
+function pair_with_ {
+  export GIT_COMMITTER_NAME="$1"
+  export GIT_COMMITTER_EMAIL="$2"
+} 
+
+alias beep="tput bel"
+
+function new_date {
+  previous_date=$(git log -n1 --format="%at" --date=raw)
+  new_date=$((-12*3600 + $previous_date))
+  commit=$(git log -n1 --format="%H")
+  GIT_AUTHOR_DATE="$new_date" GIT_COMMITTER_DATE="$new_date" git commit --amend --date="$new_date" --reuse-message="$commit"
+}
+# https://stackoverflow.com/questions/19742345/what-is-the-format-for-date-parameter-of-git-commit
+function add_1_day_to_git_commit_date {
+  previous_date=$(git log -n1 --format="%at" --date=raw)
+  new_date=$((24*3600 + $previous_date))
+  commit=$(git log -n1 --format="%H")
+  GIT_AUTHOR_DATE="$new_date" GIT_COMMITTER_DATE="$new_date" git commit --amend --date="$new_date" --reuse-message="$commit"
+}
+
+function remove_12_hours_from_git_commit_date {
+  previous_date=$(git log -n1 --format="%at" --date=raw)
+  new_date=$(($previous_date - 12*3600))
+  commit=$(git log -n1 --format="%H")
+  GIT_AUTHOR_DATE="$new_date" GIT_COMMITTER_DATE="$new_date" git commit --amend --date="$new_date" --reuse-message="$commit"
+}
+
+function git_set_aD_and_cD_to_the_same_value {
+  previous_date=$(git log -n1 --format="%at" --date=raw)
+  new_date=$(($previous_date - 0))
+  commit=$(git log -n1 --format="%H")
+  GIT_AUTHOR_DATE="$new_date" GIT_COMMITTER_DATE="$new_date" git commit --amend --date="$new_date" --reuse-message="$commit"
+}
+
+function add_delta_seconds_from_git_commit_date {
+  local dry_run
+  dry_run="${2:-0}"
+  previous_date=$(git log -n1 --format="%at" --date=raw)
+  new_date=$(($previous_date + $1))
+  commit=$(git log -n1 --format="%H")
+  if [[ "${dry_run}" = "1" ]]; then
+    date -r "$new_date"
+  else
+    GIT_AUTHOR_DATE="$new_date" GIT_COMMITTER_DATE="$new_date" git commit --amend --date="$new_date" --reuse-message="$commit"
+  fi
+}
+
+# Moved to a file ~/bin/git_apply_delta_seconds_from_git_commit_date.sh. Same parameters
+#function git_apply_delta_seconds_from_git_commit_date {
+#  if [[ "$#" -ne 2 ]]; then
+#    echo "usage: $0/git_apply_delta_seconds_from_git_commit_date git_commit_prefix time_delta_in_seconds [--force| dry run by default]"
+#    return 1
+#  fi
+#  git_commit_prefix="${1}"
+#  time_delta_in_seconds="${2}"
+#  dry_run="${3:-1}"
+#  if [[ "${dry_run}" = "--force" ]];then
+#    dry_run="0"
+#  fi
+#  previous_date=$(git log -n1 --format="%at" --date=raw)
+#  new_date=$(($previous_date + ${time_delta_in_seconds}))
+#  commit=$(git log -n1 --format="%H")
+#  #GIT_AUTHOR_DATE="$new_date" GIT_COMMITTER_DATE="$new_date" git commit --amend --date="$new_date" --reuse-message="$commit"
+#  subject_and_body=$(git log -n1 --format="%B")
+#  subject_and_body=$(echo "$subject_and_body" | grep -viE "Co-Authored|Haiku|Opus|Sonnet|Claude|Anthropic|Tonkotsu|Codex")
+#  if [[ $subject_and_body == $git_commit_prefix* ]]; then
+#    :
+#  else
+#    subject_and_body="${git_commit_prefix} ${subject_and_body}"
+#  fi
+#  echo -n "Body: "
+#  echo "$subject_and_body"
+#  echo -n "Date: "
+#
+#  if [[ "$OSTYPE" == "linux-gnu"* ]]; then #linux
+#      date_formatted=$(date --date=@"$new_date")
+#  elif [[ "$OSTYPE" == "darwin"* ]]; then # Mac OSX
+#    date_command="date -r \"$new_date\""
+#    if [[ -n "${GIT_DATE_DELTA}" ]]; then
+#      date_command="$date_command -v \"$GIT_DATE_DELTA\""
+#    fi
+#    if [ ! -z ${TZ+x} ]; then
+#	# TZ (timezone) is set
+#      date_command="TZ=$TZ $date_command"
+#    fi
+#    date_formatted="$(eval $date_command)"
+#  else
+#    echo "This script is not supported for this operating system '$OSTYPE'"
+#    exit -1
+#  fi
+#  echo "$date_formatted"
+#  if [[ "${dry_run}" = "1" ]];then
+#    echo "use --force to apply changes"
+#  else
+#    echo "$subject_and_body" | GIT_AUTHOR_DATE="$new_date" GIT_COMMITTER_DATE="$new_date" git commit --amend --date="$new_date" --reset-author -F -
+#  fi
+#}
+
+function git_rebase_custom {
+  if [[ "$#" -lt 0 ]]; then
+    echo "usage: $0/git_rebase_custom [prefix = ''] [branch = master/main] [time_delta_seconds = 0]"
+    return 1
+  fi
+  local branch_default="master"
+  if [[ $(git branch -v | grep -c " ${branch_default}") -eq 0 ]]; then
+    branch_default="main"
+  fi
+  prefix="${1:-}"
+  branch="${2:-$branch_default}"
+  time_delta="${3:-0}"
+  if [[ ! -z "${prefix}" ]] && [[ ! "$prefix" == "["* ]]; then
+    prefix="[${prefix}]"
+  fi
+
+  git rebase "${branch}" -x "$HOME/bin/git_apply_delta_seconds_from_git_commit_date.sh \"${prefix}\" ${time_delta} --force"
+}
+
+function git_rebase_continue_date {
+  if [[ "$#" -ne 1 ]]; then
+    echo "usage: $0/git_rebase_continue_date prefix"
+    return 1
+  fi
+  prefix="${1}"
+  while [ true ]; do
+    git_apply_delta_seconds_from_git_commit_date.sh "${prefix}" 0 --force;
+    git rebase --continue
+    if [[ $? -ne 0 ]]; then
+      break;
+    fi;
+  done
+}
+    
+function git_set_to_previous_day {
+  local dry_run
+  dry_run="${1:-1}"
+  if [[ "$1" = "--force" ]]; then
+    echo "in mode=dry-run"
+    dry_run="0"
+  else
+    echo "use --force to apply changes"
+  fi
+  add_delta_seconds_from_git_commit_date -86400 "${dry_run}"
+}
+
+function git_set_exact_date {
+  local dry_run
+  dry_run="${2:-0}"
+  new_date="$1"
+  commit=$(git log -n1 --format="%H")
+  if [[ "${dry_run}" = "1" ]]; then
+    date -r "$new_date"
+  else
+    GIT_AUTHOR_DATE="$new_date" GIT_COMMITTER_DATE="$new_date" git commit --amend --date="$new_date" --reuse-message="$commit"
+  fi
+}
+
+function git_set_to_1h_before {
+  local dry_run
+  dry_run="${1:-1}"
+  if [[ "$1" = "--force" ]]; then
+    echo "in mode=dry-run"
+    dry_run="0"
+  else
+    echo "use --force to apply changes"
+  fi
+  add_delta_seconds_from_git_commit_date -3600 "${dry_run}"
+}
+
+
+alias -s md="subl"
+alias ki="keepassx_internet.sh"
+alias ks="keepassx_sha.sh"
+
+
+# fzf shortcuts
+## docker
+
+alias docker_kill="docker ps | fzf -m | grep -v CONTAINER | awk '{print $1}' | xargs docker kill"
+alias vim=nvim
+alias vi=nvim
+
+# Load all .env.sh configurations. Most useful for executing these in CLion/similar
+cd .
+
+export PATH="$PATH:$HOME/.sdkman/"
+export PATH="/opt/homebrew/opt/python@3.10/bin:$PATH"
+# Doom Emacs
+export PATH="$PATH:$HOME/.config/emacs/bin"
+export PATH="$HOME/.emacs.d/bin:$PATH"
+
+export PATH="/opt/homebrew/opt/openjdk/bin:$PATH"
+
+git config --global core.excludesFile '~/.gitignore'
+
+# uv and other executables
+if [[ -d "$HOME/.local/bin" ]]; then
+  export PATH="$PATH:$HOME/.local/bin"
+fi
+
+# Added by Antigravity
+export PATH="$HOME/.antigravity/antigravity/bin:$PATH"
+
+export PATH="/opt/homebrew/opt/openjdk@11/bin:$PATH"
+
+if [[ -f "$HOME/.local/bin/env" ]]; then
+  . "$HOME/.local/bin/env"
+fi
+
+
+if [[ -d "$HOME/homebrew/bin" ]]; then
+    export PATH="$PATH:$HOME/homebrew/bin"
+fi
+
+export PATH="$PATH:$HOME/homebrew/bin"
+
+export EDITOR=nvim
+export VISUAL=nvim
+
+if [[ -d "$HOME/.nvm" ]]; then
+  export NVM_DIR="$HOME/.nvm"
+  [ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"  # This loads nvm
+  [ -s "$NVM_DIR/bash_completion" ] && \. "$NVM_DIR/bash_completion"  # This loads nvm bash_completion
+fi
+
+if [[ -d "$HOME/bin/" ]]; then
+  export PATH="$PATH:$HOME/bin/"
+fi
+
+# pnpm
+export PNPM_HOME="$HOME/Library/pnpm"
+case ":$PATH:" in
+  *":$PNPM_HOME:"*) ;;
+  *) export PATH="$PNPM_HOME:$PATH" ;;
+esac
+# pnpm end
+#
+
+fpath=(~/.zsh/completions $fpath)
+fpath+=~/.zfunc; 
+
+# For performance reasons, make sure you only autoload once
+autoload -Uz compinit; compinit
+
+zstyle ':completion:*' menu select
+
+## Prompt: prefix the hostname, to tell apart local and remote (ssh) sessions
+## Applied after oh-my-zsh has set $PROMPT, so it wraps whatever theme is active
+PROMPT="%F{yellow}%m%f ${PROMPT}"
+
+#THIS MUST BE AT THE END OF THE FILE FOR SDKMAN TO WORK!!!
+export SDKMAN_DIR="$HOME/.sdkman"
+[[ -s "$HOME/.sdkman/bin/sdkman-init.sh" ]] && source "$HOME/.sdkman/bin/sdkman-init.sh"
