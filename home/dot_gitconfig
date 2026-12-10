@@ -1,0 +1,100 @@
+# ~/.gitconfig — managed by chezmoi (source: home/dot_gitconfig)
+# Machine-local or work identities: use [includeIf] with a file in ~/.extra, not this file.
+
+[core]
+	excludesFile = ~/.gitignore
+	autocrlf = input
+
+[user]
+	name = Alvaro Garcia
+	email = alvarogarcia7@users.noreply.github.com
+
+[alias]
+	commitatdate = !bash ~/bin/commitatdate.sh
+	c = !git commitatdate -m
+	ca = !git commitatdate --amend --reset-author -m
+	cc = !git commitatdate --all -m
+	s = status
+	aa = add --all
+	a = add
+	g = log --pretty --graph --oneline
+	l = log -n1
+	d = diff --color-words
+	dl = log -n1 -p
+	b = branch -l | grep "*" | awk '{print $2}'
+	date = !git for-each-ref --sort=-committerdate refs/heads/ --format='%(HEAD) %(color:yellow)%(refname:short)%(color:reset) - %(color:green)%(committerdate:relative)%(color:reset) - %(authorname): %(contents:subject)'
+	logauthors = log --format="%aN %aE %cN %cE"
+	workwith = !cat ~/bin/pair_with.sh
+	unchanged = update-index --assume-unchanged
+	no-unchanged = update-index --no-assume-unchanged
+	p = pull --rebase --prune --autostash
+	ps = push --push-option=ci.skip
+	pu = push
+	pruneold = !git branch -r | awk '{print $1}' | egrep -v -f /dev/fd/0 < $(git branch -vv | grep origin) | awk '{print $1}' | xargs git branch -d
+	pruneoldforce = !git branch -r | awk '{print $1}' | egrep -v -f /dev/fd/0 <(git branch -vv | grep origin) | awk '{print $1}' | xargs git branch -D
+	branch-dates = !bash ~/bin/branch-dates.sh
+
+[gui]
+	editor = vim
+
+[diff]
+	algorithm = histogram
+	colorMoved = plain
+	mnemonicPrefix = true
+	renames = true
+
+[mergetool "diffmerge"]
+	cmd = "$HOME/bin/diff-wrapper.sh \"$LOCAL\" \"$REMOTE\""
+
+[filter "lfs"]
+	clean = git-lfs clean -- %f
+	smudge = git-lfs smudge -- %f
+	process = git-lfs filter-process
+	required = true
+
+[init]
+	defaultBranch = main
+
+[fetch]
+	prune = true
+	pruneTags = true
+	all = true
+
+[receive]
+	denyCurrentBranch = updateInstead
+
+[branch]
+	sort = -committerdate
+	autosetuprebase = always
+
+[tag]
+	sort = version:refname
+
+[column]
+	ui = auto
+
+[push]
+	default = simple
+	autoSetupRemote = true
+	followTags = true
+
+[help]
+	autocorrect = prompt
+
+[pull]
+	rebase = true
+
+[rerere]
+	enabled = true
+	autoUpdate = true
+
+[rebase]
+	autoStash = true
+
+[merge]
+	# zdiff3 adds original text markers and removes matching lines from conflict regions
+	conflictStyle = zdiff3
+	autoStash = true
+
+[credential]
+	helper = store
