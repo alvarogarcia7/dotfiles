@@ -23,7 +23,18 @@ This repository is public. It contains templates and structure only. Private val
 
 5. To skip packages on this machine (for example KeePassXC), add the exclusion described under "Private values" to `~/.config/chezmoi/chezmoi.toml`. `chezmoi init` keeps that file.
 
-6. Apply:
+   
+   ```sh
+   mkdir -p ~/.config/chezmoi/
+   vim ~/.config/chezmoi/chezmoi.toml
+   ```
+
+   ```
+   [data]
+    excludePackages = ["keepassxc"]
+   ```
+
+7. Apply:
 
    ```sh
    chezmoi apply
