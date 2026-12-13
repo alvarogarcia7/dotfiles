@@ -37,7 +37,8 @@ The chezmoi source lives in `home/` (see `.chezmoiroot`).
 | `dot_config/sublime-text/` | Sublime Text `User` package | macOS gets a symlink into `~/Library` |
 | `bin/` | `~/bin` | Helper scripts; `executable_` = executable |
 | `.chezmoidata/packages.yaml` | package install script | Brew (macOS) and apt (Linux) |
-| `.chezmoiexternal.toml.tmpl` | Doom Emacs, oh-my-zsh | Fetched, not stored here |
+| `dot_local/bin/symlink_git-gtr.tmpl` | `~/.local/bin/git-gtr` | Symlink into the git-worktree-runner external |
+| `.chezmoiexternal.toml.tmpl` | Doom Emacs, oh-my-zsh, git-worktree-runner | Fetched, not stored here |
 
 ### Notes
 
