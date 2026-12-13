@@ -10,7 +10,6 @@ packages:
     - fd
     - neovim
     - mise
-    - keepassxc
     - lsof
   apt:
     - git
@@ -23,7 +22,6 @@ packages:
     - python3
     - fzf
     - fd-find
-    - keepassxc
     - lsof
 
 # Ubuntu/Debian ship an old neovim; NvChad needs 0.11+, so Linux installs this upstream release.
