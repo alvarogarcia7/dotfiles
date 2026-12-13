@@ -1,20 +1,29 @@
 {{- /* Runs again only when the package list or the pinned versions change (the hash line below). */ -}}
+{{- /* Per-machine exclusions come from the local chezmoi config: [data] excludePackages = ["keepassxc"] */ -}}
+{{- $skip := list -}}
+{{- if hasKey . "excludePackages" -}}{{- $skip = .excludePackages -}}{{- end -}}
+{{- $brew := .packages.brew -}}
+{{- $apt := .packages.apt -}}
+{{- range $skip -}}
+{{- $brew = without $brew . -}}
+{{- $apt = without $apt . -}}
+{{- end -}}
 {{- if eq .chezmoi.os "darwin" -}}
 #!/bin/sh
-# packages hash: {{ .packages | toJson | sha256sum }}
+# packages hash: {{ list $brew $apt | toJson | sha256sum }}
 set -eu
 if ! command -v brew >/dev/null 2>&1; then
   echo "Homebrew is required: install it from https://brew.sh and run chezmoi again" >&2
   exit 1
 fi
-brew install {{ join " " .packages.brew }}
+brew install {{ join " " $brew }}
 {{- else if eq .chezmoi.os "linux" -}}
 #!/bin/sh
-# packages hash: {{ .packages | toJson | sha256sum }}
+# packages hash: {{ list $brew $apt | toJson | sha256sum }}
 set -eu
 if command -v apt-get >/dev/null 2>&1; then
   sudo apt-get update
-  sudo apt-get install -y {{ join " " .packages.apt }}
+  sudo apt-get install -y {{ join " " $apt }}
 fi
 
 # Ubuntu/Debian package the binary as fdfind; the zsh helpers call fd.

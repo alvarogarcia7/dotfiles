@@ -51,6 +51,12 @@ The chezmoi source lives in `home/` (see `.chezmoiroot`).
 Nothing private is stored in this repository. Two places hold machine-local data:
 
 - `~/.extra` (not managed): sourced by zsh and bash if present. Put work-only aliases, paths and environment variables here.
+- Skip packages on one machine (not managed): add to `~/.config/chezmoi/chezmoi.toml`, then run `chezmoi apply`:
+  ```toml
+  [data]
+      excludePackages = ["keepassxc"]
+  ```
+  Names must match `home/.chezmoidata/packages.yaml`. The shared lists stay unchanged.
 - KeePassXC database (not managed): for values that must be templated into files, use chezmoi's `keepassxc` template functions, backed by `keepassxc-cli`. Keep the `.kdbx` file out of git.
 
 ## Tool versions
