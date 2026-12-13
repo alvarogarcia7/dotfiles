@@ -98,6 +98,22 @@ chezmoi update        # pull the repository and apply
 chezmoi add ~/.file   # start managing a new file
 ```
 
+### Editing a managed file
+
+Edits made directly in `~/bin` or another applied file are overwritten by the next `chezmoi apply`. To keep them, copy them back into the source and commit:
+
+```sh
+chezmoi diff ~/bin/myscript                                 # review the change
+chezmoi re-add ~/bin/myscript                               # copy it into home/bin/executable_myscript
+git -C ~/.local/share/chezmoi add -A
+git -C ~/.local/share/chezmoi commit -m "bin: update myscript"
+```
+
+- `re-add` only updates files chezmoi already manages. For a new script, use `chezmoi add ~/bin/newscript`.
+- Run `chezmoi status` before `chezmoi re-add` with no arguments, since that updates every managed file.
+- The executable bit is kept by the `executable_` prefix in the source name.
+- The commit is local. Push it when you're ready.
+
 ## Checks
 
 `test/` holds tests for the git helper scripts:
