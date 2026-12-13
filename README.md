@@ -8,13 +8,28 @@ This repository is public. It contains templates and structure only. Private val
 
 1. Install a git client and, on macOS, [Homebrew](https://brew.sh).
 2. Copy the KeePassXC database to the machine, if you use private values (see below).
-3. Run:
+3. Install chezmoi into `~/.local/bin` (on the PATH set by the dotfiles):
 
    ```sh
-   sh -c "$(curl -fsLS get.chezmoi.io)" -- init --apply <your-github-user>
+   mkdir -p ~/.local/bin
+   sh -c "$(curl -fsLS get.chezmoi.io)" -- -b ~/.local/bin
    ```
 
-chezmoi clones this repository into `~/.local/share/chezmoi`, installs the packages listed in `home/.chezmoidata/packages.yaml`, fetches Doom Emacs and oh-my-zsh, and writes the dotfiles.
+4. Clone the repository without applying yet:
+
+   ```sh
+   chezmoi init <your-github-user>
+   ```
+
+5. To skip packages on this machine (for example KeePassXC), add the exclusion described under "Private values" to `~/.config/chezmoi/chezmoi.toml`. `chezmoi init` keeps that file.
+
+6. Apply:
+
+   ```sh
+   chezmoi apply
+   ```
+
+chezmoi clones this repository into `~/.local/share/chezmoi`, installs the packages listed in `home/.chezmoidata/packages.yaml` (minus any excluded ones), fetches Doom Emacs, oh-my-zsh and git-worktree-runner, and writes the dotfiles.
 
 Then, for Doom Emacs:
 
