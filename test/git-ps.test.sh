@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
-# Tests for bin/git-ps.sh. Each test builds a bare remote and a work clone in a temporary
+# Tests for home/bin/executable_git-ps.sh. Each test builds a bare remote and a work clone in a temporary
 # directory. The remote URL is a github.com or gitlab.com address rewritten to the local bare
 # repository with url.<base>.insteadOf, so the script sees the real host name.
 # Usage: test/git-ps.test.sh
 set -u
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-SCRIPT="$ROOT/bin/git-ps.sh"
+SCRIPT="$ROOT/home/bin/executable_git-ps.sh"
 TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
 

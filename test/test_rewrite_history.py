@@ -13,12 +13,16 @@ import tempfile
 import unittest
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-SCRIPTS = os.path.join(HERE, "..", "bin", "rewrite-git-history")
-sys.path.insert(0, SCRIPTS)
+# The script is stored under its chezmoi source name (executable_ prefix), so load it by path.
+SCRIPTS = os.path.join(HERE, "..", "home", "bin", "rewrite-git-history")
+SCRIPT = os.path.join(SCRIPTS, "executable_rewrite_history.py")
 
-from rewrite_history import clean_message  # noqa: E402
+import importlib.util  # noqa: E402
 
-SCRIPT = os.path.join(SCRIPTS, "rewrite_history.py")
+_spec = importlib.util.spec_from_file_location("rewrite_history", SCRIPT)
+_module = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(_module)
+clean_message = _module.clean_message
 GIT_ENV = {
     **os.environ,
     "GIT_AUTHOR_NAME": "Other",
