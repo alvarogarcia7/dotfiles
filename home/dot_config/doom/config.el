@@ -203,3 +203,32 @@
 ;;    (lambda ()
 ;;      (interactive)
 ;;      (org-insert-time-stamp (current-time) t t))))
+
+;; ---------------------------------------------------------------------------
+;; Custom Org Mode Timestamp Configuration
+;; ---------------------------------------------------------------------------
+;; From https://share.google/aimode/uPX7rgVhJkeg3IYPu - 2026-11-25 (see above)
+(after! org
+  (defun my/org-time-stamp-with-time (&optional arg)
+    "Insert an active Org timestamp with time by default.
+With prefix argument ARG (C-u or SPC u), insert date only."
+    (interactive "P")
+    (if arg
+        (org-time-stamp nil)
+      (org-time-stamp '(4))))
+
+  (defun my/org-time-stamp-inactive-with-time (&optional arg)
+    "Insert an inactive Org timestamp with time by default.
+With prefix argument ARG (C-u or SPC u), insert date only."
+    (interactive "P")
+    (if arg
+        (org-time-stamp-inactive nil)
+      (org-time-stamp-inactive '(4))))
+
+  (map! :map org-mode-map
+        "C-c ." #'my/org-time-stamp-with-time
+        "C-c !" #'my/org-time-stamp-inactive-with-time
+        "<f5>"  #'my/org-time-stamp-inactive-with-time
+        :localleader
+        :desc "Timestamp (with time)" "d t" #'my/org-time-stamp-with-time
+        :desc "Inactive timestamp (with time)" "d T" #'my/org-time-stamp-inactive-with-time))
