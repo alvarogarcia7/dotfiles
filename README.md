@@ -52,6 +52,8 @@ Then, for Doom Emacs:
 
 The chezmoi source lives in `home/` (see `.chezmoiroot`).
 
+Note: you can `cd` to it by `chezmoi cd`, then `pwd`
+
 | Path in `home/` | Goes to | Notes |
 |---|---|---|
 | `dot_zshrc.tmpl` | `~/.zshrc` | Templated per OS |
