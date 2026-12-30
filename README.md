@@ -48,6 +48,14 @@ Then, for Doom Emacs:
 ~/.config/emacs/bin/doom install
 ```
 
+8. Link ~/dotfiles/ to chezmoi's config dir:
+
+```sh
+ln -s $HOME/.local/share/chezmoi ~/dotfiles
+```
+
+allows you to cd to ~/dotfiles/ and see the chezmoi configuration directly. Also by `chezmoi cd`
+
 ## Layout
 
 The chezmoi source lives in `home/` (see `.chezmoiroot`).
